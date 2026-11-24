@@ -22,6 +22,10 @@ source-media/**/*.mov
 source-media/**/*.MOV
 source-media/**/*.insv
 
+# Thesis manuscript drafts (kept local, not part of the code repository)
+FILE SKRIPSI/
+~$*.docx
+
 # Unfinished encodes from scripts/prepare-media.mjs
 *.part.mp4
 
