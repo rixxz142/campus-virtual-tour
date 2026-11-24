@@ -1,0 +1,49 @@
+%% Entity relationship diagram (api/db/schema.sql)
+erDiagram
+  CAMPUS {
+    int id PK "always 1"
+    text name
+    text site
+  }
+  FLOORS {
+    text id PK
+    text code
+    text name
+    text short_label
+    int sort_order
+    text plan_image
+    int plan_width
+    int plan_height
+    text entry_location_id FK
+  }
+  LOCATIONS {
+    text id PK "context id, e.g. L12"
+    text code "e.g. L.1.2"
+    text floor_id FK
+    text name
+    text summary
+    jsonb media "type, src, poster"
+    numeric plan_x
+    numeric plan_y
+    jsonb initial_view "u, v"
+    numeric plan_up
+    jsonb hotspots "nav and info markers"
+  }
+  POIS {
+    text id PK
+    text location_id FK
+    text name
+    text category
+    text description
+  }
+  CAMPUS_KNOWLEDGE {
+    serial id PK
+    text location_id FK "NULL = campus-wide"
+    text topic
+    text content
+  }
+
+  FLOORS ||--o{ LOCATIONS : contains
+  FLOORS |o--o| LOCATIONS : "enters at"
+  LOCATIONS ||--o{ POIS : has
+  LOCATIONS |o--o{ CAMPUS_KNOWLEDGE : "described by"

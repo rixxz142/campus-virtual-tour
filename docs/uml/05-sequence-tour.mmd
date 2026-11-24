@@ -1,0 +1,29 @@
+%% Sequence: opening the tour and loading a 360° location
+sequenceDiagram
+  autonumber
+  actor V as Visitor
+  participant UI as React app
+  participant PV as PanoramaViewer
+  participant API as Express API
+  participant DB as PostgreSQL
+  participant CDN as Static media
+
+  V->>UI: Open website
+  UI->>API: GET /api/tour
+  API->>DB: SELECT campus, floors, locations, pois
+  DB-->>API: rows
+  API-->>UI: tour JSON
+  V->>UI: Choose floor / start point
+  UI->>PV: location (media, hotspots, initialView)
+  PV->>CDN: GET poster.jpg
+  CDN-->>PV: poster (shown at once)
+  alt phone, small screen or Data Saver
+    PV->>CDN: GET video/id-m.mp4 (2560x1280)
+  else desktop
+    PV->>CDN: GET video/id.mp4 (3840x1920)
+  end
+  CDN-->>PV: streamed with range requests
+  PV-->>V: 360° video on the sphere, hotspots and fairy
+  V->>PV: Click a navigation hotspot
+  PV->>UI: onNavigate(targetId)
+  Note over UI,PV: the cycle repeats for the next location

@@ -1,0 +1,103 @@
+%% Class diagram: main frontend and backend modules
+classDiagram
+  direction LR
+  class App {
+    -tour
+    -start
+    +load()
+  }
+  class VirtualTour {
+    -locId
+    -playing
+    -say
+    +go(id)
+    +showPoi(poi, hotspot)
+    +showExit(hotspot)
+    +toggleTilt()
+  }
+  class PanoramaViewer {
+    +location
+    +playing
+    +lookTo(u, v)
+    +show(u, v, seconds)
+    +recenter()
+    +zoom(delta)
+    +setGyro(on)
+  }
+  class PhotoViewer {
+    +location
+    +onNavigate(id)
+  }
+  class GuideActor {
+    +setEnabled(on)
+    +arrive(viewU, narrow)
+    +pointAt(u, v, seconds)
+    +release()
+    +setTalking(on)
+    +hitTest(raycaster) bool
+    +update(dt, viewU)
+  }
+  class ChatPanel {
+    +location
+    +mode
+    -send(question)
+  }
+  class FloorPlan {
+    +floor
+    +locations
+    +onSelect(id)
+  }
+  class ApiClient {
+    <<utils/api.js>>
+    +fetchTour()
+    +fetchGuideStatus()
+    +askGuide(locationId, message, history)
+  }
+  class Device {
+    <<utils/device.js>>
+    +canTilt
+    +preferLightVideo
+    +lightVideoSrc(src)
+  }
+  class TourRoutes {
+    <<Express router>>
+    +GET_tour()
+    +GET_floors()
+    +GET_locations()
+    +GET_pois()
+  }
+  class GuideRoutes {
+    <<Express router>>
+    +GET_status()
+    +POST_chat()
+  }
+  class Repository {
+    +getTour()
+    +getFloors()
+    +getLocations(floorId)
+    +getLocation(id)
+    +getPois(locationId)
+    +getKnowledge(locationId)
+  }
+  class QwenClient {
+    <<utils/qwen.js>>
+    +qwenEnabled() bool
+    +buildContext(location, pois, knowledge)
+    +askQwen(context, message, history)
+    +answerFromKnowledge(location, pois, knowledge, message)
+  }
+
+  App --> VirtualTour
+  App ..> ApiClient
+  VirtualTour *-- PanoramaViewer
+  VirtualTour *-- PhotoViewer
+  VirtualTour *-- FloorPlan
+  VirtualTour *-- ChatPanel
+  PanoramaViewer *-- GuideActor
+  PanoramaViewer ..> Device
+  ChatPanel ..> ApiClient
+  ApiClient ..> TourRoutes : HTTP
+  ApiClient ..> GuideRoutes : HTTP
+  TourRoutes --> Repository
+  GuideRoutes --> Repository
+  GuideRoutes --> QwenClient

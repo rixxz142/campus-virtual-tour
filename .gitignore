@@ -1,0 +1,33 @@
+# Dependencies and builds
+node_modules/
+dist/
+*.log
+
+# Secrets: only the .env.example templates are committed
+.env
+.env.*
+!.env.example
+
+# AI assistant / design tooling (local only, not part of the project)
+.agents/
+.claude/
+.taste-skill/
+skills-lock.json
+
+# Raw 360 recordings (~400 MB each). Photos, floor plans and the GLB in
+# source-media/ are committed; the web-ready videos live in public/media/video.
+source-media/**/*.mp4
+source-media/**/*.MP4
+source-media/**/*.mov
+source-media/**/*.MOV
+source-media/**/*.insv
+
+# Unfinished encodes from scripts/prepare-media.mjs
+*.part.mp4
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

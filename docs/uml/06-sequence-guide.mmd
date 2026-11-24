@@ -1,0 +1,23 @@
+%% Sequence: asking Bina, the AI virtual guide
+sequenceDiagram
+  autonumber
+  actor V as Visitor
+  participant CP as ChatPanel
+  participant API as /api/guide/chat
+  participant DB as PostgreSQL
+  participant Q as Qwen (Ollama)
+
+  V->>CP: Type a question
+  CP->>API: POST {locationId, message, history}
+  API->>API: Validate input (id pattern, 1-500 chars)
+  API->>DB: location, POIs, campus_knowledge for locationId
+  DB-->>API: context rows
+  alt Qwen enabled and reachable
+    API->>Q: system prompt + CONTEXT + history + question
+    Q-->>API: answer limited to the context
+    API-->>CP: {reply, source: "qwen"}
+  else Qwen off, failing or timed out
+    API->>API: keyword match on POIs and knowledge
+    API-->>CP: {reply, source: "knowledge"}
+  end
+  CP-->>V: Answer in the chat and in the fairy's bubble

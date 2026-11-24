@@ -1,0 +1,40 @@
+---
+config:
+  layout: elk
+---
+%% Component / deployment view
+flowchart TB
+  subgraph browser["Visitor's browser"]
+    direction TB
+    chat["ChatPanel · FairyBubble"]
+    app["React 18 SPA (Vite)<br/>Intro · VirtualTour"]
+    plan["FloorPlan · FloorNavigation"]
+    pano["PanoramaViewer<br/>Three.js sphere + VideoTexture"]
+    fairy["GuideActor<br/>3D fairy (GLB)"]
+    app --> chat
+    app --> plan
+    app --> pano
+    pano --> fairy
+  end
+
+  subgraph server["Node.js + Express API (port 3371)"]
+    direction TB
+    tour["tourRoutes<br/>/api/tour · floors · locations · pois"]
+    guide["guideRoutes<br/>/api/guide/status · /chat"]
+    repo["repository.js<br/>parameterized SQL"]
+    qwenc["utils/qwen.js<br/>context builder + KB fallback"]
+    tour --> repo
+    guide --> repo
+    guide --> qwenc
+  end
+
+  media[("Static hosting / CDN<br/>/media: video/*.mp4 (desktop)<br/>video/*-m.mp4 (mobile)<br/>posters · plans · GLB")]
+
+  db[("PostgreSQL 18<br/>campus-virtual")]
+  llm[["Ollama · Qwen3 4B<br/>OpenAI-compatible API"]]
+
+  app -- "GET /api/tour" --> tour
+  chat -- "POST /api/guide/chat" --> guide
+  pano -- "HTTP range requests" --> media
+  repo -- "pg pool" --> db
+  qwenc -- "chat/completions" --> llm

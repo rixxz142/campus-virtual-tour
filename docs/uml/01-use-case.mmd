@@ -1,0 +1,33 @@
+%% Use case diagram: what a visitor can do (no login), and the admin's data tasks
+flowchart LR
+  visitor(["Visitor"])
+  admin(["Content Admin"])
+  qwen[["Qwen LLM<br/>(Ollama, optional)"]]
+
+  subgraph system["BINUS Virtual Campus Tour"]
+    direction TB
+    uc1(["Choose a floor / start point"])
+    uc2(["Explore a 360° location<br/>(drag, zoom, motion sensor)"])
+    uc3(["Walk to a linked location<br/>via hotspot or lift"])
+    uc4(["Jump to a point on the floor plan"])
+    uc5(["Open an info marker (POI)"])
+    uc6(["Ask Bina, the virtual guide"])
+    uc7(["Hear Bina's room summary"])
+    uc8(["Track visited points"])
+    uc9(["Manage floors, locations,<br/>POIs and knowledge (pgAdmin)"])
+    uc10(["Prepare 360° media<br/>(npm run media)"])
+  end
+
+  visitor --- uc1
+  visitor --- uc2
+  visitor --- uc3
+  visitor --- uc4
+  visitor --- uc5
+  visitor --- uc6
+  visitor --- uc7
+  visitor --- uc8
+  admin --- uc9
+  admin --- uc10
+  uc6 -. "uses when enabled" .-> qwen
+  uc3 -. include .-> uc2
+  uc4 -. include .-> uc2

@@ -1,0 +1,18 @@
+%% Activity: a visitor's journey through the tour
+flowchart TD
+  start((Start)) --> open[Open the tour website]
+  open --> load{Tour data loaded?}
+  load -- No --> err[Show error and Retry button] --> load
+  load -- Yes --> pick[Choose a floor or start point]
+  pick --> media{Location media type}
+  media -- photo --> photo[Show photo with markers]
+  media -- 360° video --> pano[Show poster, then stream 360° video]
+  pano --> greet[Bina flies in and summarises the room]
+  photo --> act
+  greet --> act{What does the visitor do?}
+  act -- look around --> look[Drag, zoom or tilt the phone] --> act
+  act -- open info marker --> poi[Bina points at it and explains] --> act
+  act -- ask a question --> ask[Bina answers from campus data] --> act
+  act -- hotspot or floor plan pin --> move[Go to the linked location] --> media
+  act -- change floor --> pick
+  act -- leave --> stop((End))

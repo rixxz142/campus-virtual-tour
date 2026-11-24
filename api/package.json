@@ -1,0 +1,17 @@
+{
+  "name": "binus-virtual-tour-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch-path=routes --watch-path=utils --watch-path=db --watch-path=config --watch-path=middleware --env-file-if-exists=.env server.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "db:seed": "node --env-file-if-exists=.env db/seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
