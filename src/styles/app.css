@@ -246,8 +246,10 @@ img { display: block; max-width: 100%; }
 .fairy-say {
   --cloud: #fffdf7; --cloud-line: #1d2433;
   position: absolute; left: 0; top: 0; z-index: 3; width: min(264px, calc(100vw - 96px));
-  will-change: transform; pointer-events: auto;
+  /* taps on the text fall through to the hotspot underneath; only its buttons catch taps */
+  will-change: transform; pointer-events: none;
 }
+.fairy-say button { pointer-events: auto; }
 .fairy-say-card {
   position: relative; z-index: 2; padding: 16px 20px 16px;
   background: var(--cloud); border: 2.5px solid var(--cloud-line);
@@ -257,6 +259,7 @@ img { display: block; max-width: 100%; }
   animation: say-in 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes say-in { from { opacity: 0; transform: scale(0.6); } }
+@keyframes say-fade { from { opacity: 0; transform: translateY(-6px); } }
 .fairy-puff {
   position: absolute; left: var(--p1x, -100px); top: var(--p1y, -100px); z-index: 1;
   border-radius: 50%; background: var(--cloud); border: 2.5px solid var(--cloud-line);
@@ -586,9 +589,10 @@ img { display: block; max-width: 100%; }
   .fairy-say-title { font-size: 13px; margin-bottom: 1px; }
   .fairy-say p {
     font-size: 12px; line-height: 1.38; color: var(--ink);
-    /* long descriptions scroll inside the note instead of covering the screen */
-    max-height: 32dvh; overflow-y: auto; overscroll-behavior: contain;
+    /* at most 4 lines on screen; Bina still reads the whole text aloud */
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
   }
+  .fairy-say.is-docked .fairy-say-card { animation-name: say-fade; }
   .fairy-say-actions { gap: 4px; margin-top: 6px; }
   .fairy-act { min-height: 28px; padding: 0 10px; font-size: 11.5px; background: rgba(255, 255, 255, 0.7); }
 }
@@ -605,6 +609,8 @@ img { display: block; max-width: 100%; }
   .where-code { font-size: 11px; padding: 5px 6px; }
   .floor-btn { min-width: 44px; padding: 0 8px; }
   .info-pop { width: min(240px, 70vw); }
+  /* portrait phone: the note can use the width left of the control column */
+  .fairy-say { width: min(250px, calc(100vw - 92px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

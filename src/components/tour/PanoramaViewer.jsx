@@ -90,7 +90,9 @@ const PanoramaViewer = forwardRef(function PanoramaViewer(
     const tmp = new THREE.Vector3();
     const head = new THREE.Vector3();
     const feet = new THREE.Vector3();
-    const bubble = { x: -1, y: -1, side: 'right' };
+    // ax/ay: where the cloud is anchored; it only moves again once the fairy has drifted
+    // clearly away, so her bobbing and small flights do not drag the text around
+    const bubble = { x: -1, y: -1, ax: -1, ay: -1, side: 'right' };
     // Comic cloud beside the fairy: it sits to her left or right (never over her body),
     // falls back to above / below her on narrow screens, and a trail of small cloud
     // puffs points from the cloud to her head.
@@ -99,6 +101,18 @@ const PanoramaViewer = forwardRef(function PanoramaViewer(
       if (!el || el.hidden) { bubble.x = -1; return; }
       const bw = el.offsetWidth;
       const bh = el.offsetHeight;
+      // phones: the note stays still in the top-left corner under the location bar
+      if (w <= 860 || h <= 520) {
+        const bar = host.closest('.tour')?.querySelector('.tour-top');
+        const y = bar ? bar.getBoundingClientRect().bottom - host.getBoundingClientRect().top + 8 : 72;
+        if (bubble.x !== 12 || bubble.y !== y) {
+          bubble.x = 12; bubble.y = y; bubble.ax = -1;
+          el.style.transform = `translate3d(12px, ${y}px, 0)`;
+        }
+        el.classList.add('no-tail', 'is-docked');
+        return;
+      }
+      el.classList.remove('is-docked');
       head.copy(actor.headPosition());
       actor.feetPosition(feet);
       const ahead = head.clone().applyMatrix4(camera.matrixWorldInverse).z < 0;
@@ -117,6 +131,7 @@ const PanoramaViewer = forwardRef(function PanoramaViewer(
       const half = visible ? Math.max(28, (fy - hy) * 0.55) : 0;
       const gap = 18;
 
+      const prevSide = bubble.side;
       const fitsRight = hx + half + gap + bw <= free - 12;
       const fitsLeft = hx - half - gap - bw >= 12;
       // keep the current side while it still fits, so the cloud does not flip-flop
@@ -127,6 +142,7 @@ const PanoramaViewer = forwardRef(function PanoramaViewer(
           : hy - bh - gap >= top ? 'above' : fy + gap + bh <= bottom ? 'below' : 'above';
       }
 
+      const sideChanged = bubble.side !== prevSide;
       let tx;
       let ty;
       if (bubble.side === 'right' || bubble.side === 'left') {
@@ -138,9 +154,12 @@ const PanoramaViewer = forwardRef(function PanoramaViewer(
       }
       tx = Math.min(free - bw - 12, Math.max(12, tx));
       ty = Math.min(bottom - bh, Math.max(top, ty));
-      if (bubble.x < 0) { bubble.x = tx; bubble.y = ty; }
-      bubble.x += (tx - bubble.x) * 0.2;
-      bubble.y += (ty - bubble.y) * 0.2;
+      if (bubble.ax < 0 || Math.hypot(tx - bubble.ax, ty - bubble.ay) > 90 || sideChanged) {
+        bubble.ax = tx; bubble.ay = ty;
+      }
+      if (bubble.x < 0) { bubble.x = bubble.ax; bubble.y = bubble.ay; }
+      bubble.x += (bubble.ax - bubble.x) * 0.08;
+      bubble.y += (bubble.ay - bubble.y) * 0.08;
       el.style.transform = `translate3d(${bubble.x}px, ${bubble.y}px, 0)`;
 
       // trail of puffs: from the cloud's nearest edge towards her head
