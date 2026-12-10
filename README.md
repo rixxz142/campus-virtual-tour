@@ -441,12 +441,12 @@ npm run preview    # check the build locally
 
 ### Free online deployment (current setup)
 
-The public demo runs on free plans only, so it stays online when the development laptop is off:
+The public demo runs on free plans only (no credit card), so it stays online when the development laptop is off:
 
 | Part | Host | Notes |
 |---|---|---|
 | Frontend + 360° videos | **GitHub Pages** | `.github/workflows/deploy-pages.yml` builds on every push to `main` with `VITE_BASE=/<repo>/` and `VITE_API_BASE` from the repository variable `API_BASE`. Pages serves the videos with range requests and CORS. |
-| API (Express) | **Render** (free web service) | `render.yaml` blueprint, root `api/`. Sleeps after 15 min idle; `.github/workflows/keep-api-awake.yml` pings `/api/health` every 10 min during the day. |
+| API (Express) | **Vercel** (Hobby, serverless) | Project root `api/`: `api/app.js` is the Express app, `api/api/index.js` exports it as one serverless function and `api/vercel.json` routes every path to it (region `sin1`). Locally `server.js` still runs the same app with `app.listen`. |
 | Database | **Neon** (free PostgreSQL) | `DATABASE_URL=postgresql://...?sslmode=require`; load it with `schema.sql`, then `db:seed`. |
 | AI guide | **Groq** (free tier, OpenAI-compatible) | Hosted Qwen3 (`qwen/qwen3.8-27b`, `QWEN_REASONING_EFFORT=none`). The laptop cannot run in the cloud, so the online demo uses this instead of local Ollama; the code is the same, only the `QWEN_*` variables differ. |
 
@@ -492,7 +492,7 @@ All public-file paths (`/media/...`, `/logos/...`) go through `src/utils/asset.j
 - [x] Optimized H.264 media pipeline with a mobile tier
 - [ ] Functional testing of every point and hotspot
 - [ ] Usability and user experience evaluation
-- [x] Production deployment (GitHub Pages + Render + Neon + Groq)
+- [x] Production deployment (GitHub Pages + Vercel + Neon + Groq)
 
 ---
 

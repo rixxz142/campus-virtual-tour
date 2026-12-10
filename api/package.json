@@ -5,7 +5,7 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "dev": "node --watch-path=routes --watch-path=utils --watch-path=db --watch-path=config --watch-path=middleware --env-file-if-exists=.env server.js",
+    "dev": "node --watch-path=routes --watch-path=utils --watch-path=db --watch-path=config --watch-path=middleware --watch-path=app.js --env-file-if-exists=.env server.js",
     "start": "node --env-file-if-exists=.env server.js",
     "db:seed": "node --env-file-if-exists=.env db/seed.js",
     "db:migrate": "node --env-file-if-exists=.env db/migrate.js"
