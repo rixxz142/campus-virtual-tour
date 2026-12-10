@@ -19,7 +19,7 @@ services:
       - key: QWEN_BASE_URL
         value: https://api.groq.com/openai/v1
       - key: QWEN_MODEL
-        value: qwen/qwen3-32b
+        value: qwen/qwen3.8-27b
       - key: QWEN_API_KEY # Groq API key (gsk_...)
         sync: false
       - key: QWEN_REASONING_EFFORT

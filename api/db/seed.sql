@@ -58,6 +58,7 @@ INSERT INTO campus_knowledge (location_id, topic, content) VALUES ('L13', 'Lift 
 INSERT INTO campus_knowledge (location_id, topic, content) VALUES ('L45', 'Lantai 4 dari lift', 'Keluar dari lift Lantai 4, pintu kaca di ujung lobi mengarah ke atrium dan aula.');
 INSERT INTO campus_knowledge (location_id, topic, content) VALUES ('L411', 'Aula Lantai 4', 'Aula Lantai 4 dipakai untuk acara bersama; kursi ditata menghadap panggung.');
 INSERT INTO campus_knowledge (location_id, topic, content) VALUES ('L47', 'Tribun', 'Tribun tangga bisa dipakai untuk duduk sambil melihat ke aula.');
+INSERT INTO campus_knowledge (location_id, topic, content) VALUES ('L46', 'Tim Marketing', 'Ruang Tim Marketing BINUS ada di sisi barat aula Lantai 4, di balik pintu kaca. Calon mahasiswa dan orang tua dapat menanyakan informasi program studi di sini; tersedia meja petugas dan brosur program.');
 INSERT INTO campus_knowledge (location_id, topic, content) VALUES ('L41', 'Teras', 'Teras Lantai 4 menyediakan meja dan kursi dengan pemandangan ke arah kota.');
 
 COMMIT;
