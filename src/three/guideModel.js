@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { asset } from '../utils/asset.js';
 
 // campus_guide.glb: skeleton hips/spine/chest/neck/head, upper_armL/forearmL/handL (and R),
 // thighL/shinL/footL (and R); the loader strips the dots from the Blender names.
@@ -51,7 +52,7 @@ function recolour(root) {
 }
 
 let gltfPromise = null;
-const loadGltf = () => (gltfPromise ??= new GLTFLoader().loadAsync('/media/character/campus_guide.glb'));
+const loadGltf = () => (gltfPromise ??= new GLTFLoader().loadAsync(asset('/media/character/campus_guide.glb')));
 
 // Each call returns an independent, animated copy of the guide.
 export async function loadGuide() {

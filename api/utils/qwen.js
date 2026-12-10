@@ -47,6 +47,8 @@ export async function askQwen({ context, message, history = [] }) {
       temperature: num(process.env.QWEN_TEMPERATURE, 0.3),
       max_tokens: num(process.env.QWEN_MAX_TOKENS, 300),
       messages: [{ role: 'system', content: system }, ...history.slice(-6), { role: 'user', content: message }],
+      // hosted Qwen3 (e.g. Groq): QWEN_REASONING_EFFORT=none skips the hidden reasoning step
+      ...(process.env.QWEN_REASONING_EFFORT ? { reasoning_effort: process.env.QWEN_REASONING_EFFORT } : {}),
     }),
     signal: AbortSignal.timeout(num(process.env.QWEN_TIMEOUT_MS, 60_000)),
   });

@@ -6,7 +6,7 @@ BINUS University @Bandung, Paskal campus
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-r170-000000?logo=threedotjs&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22.9%2B-339933?logo=nodedotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
 ![Qwen](https://img.shields.io/badge/AI-Qwen3%20via%20Ollama-7B3FE4)
 
@@ -37,13 +37,13 @@ BINUS Virtual Campus Tour lets prospective students and visitors explore BINUS U
 
 Visitors walk through 360° video recordings of the campus, follow the floor plan and ask questions to **Bina**, a small animated fairy guide. Bina answers from the campus information stored in PostgreSQL, optionally phrased by a locally hosted Qwen language model.
 
-The current version covers **three areas and 16 points**:
+The current version covers **three areas and 14 points**:
 
 | Area | Points | Start point |
 |---|---|---|
 | Semi Basement | L.B (photo), L.B.1, L.B.2 | L.B.2, entrance area |
 | Floor 1 | L.1.1, L.1.2, L.1.3 | L.1.1, entrance from the mall |
-| Floor 4 | L.4.1, L.4.2, L.4.4 – L.4.11 | L.4.5, lift lobby |
+| Floor 4 | L.4.1, L.4.2, L.4.4 – L.4.7, L.4.10, L.4.11 | L.4.5, lift lobby |
 
 ## Features
 
@@ -64,7 +64,7 @@ The current version covers **three areas and 16 points**:
 |---|---|
 | Frontend | React 18, Vite 6 |
 | 3D / 360° rendering | Three.js (equirectangular sphere, `VideoTexture`, GLB character) |
-| Backend | Node.js 22+ and Express 4 |
+| Backend | Node.js 22.9+ and Express 4 |
 | Database | PostgreSQL 18 with node-postgres (`pg`) |
 | AI guide | Qwen3 4B Instruct through Ollama (any OpenAI-compatible endpoint works) |
 | Media pipeline | FFmpeg, H.264 (libx264) |
@@ -176,7 +176,7 @@ This guide assumes Windows with PowerShell. On macOS or Linux the commands are t
 
 | Tool | Version | Download | Needed for |
 |---|---|---|---|
-| Node.js | 22 or newer (tested on 24) | https://nodejs.org | frontend and API |
+| Node.js | 22.9 or newer (the API scripts use `--env-file-if-exists`; tested on 24) | https://nodejs.org | frontend and API |
 | PostgreSQL | 16 or newer (tested on 18) | https://www.postgresql.org/download/ | campus data |
 | pgAdmin | bundled with PostgreSQL | | editing data (optional) |
 | Git | any | https://git-scm.com | cloning |
@@ -262,7 +262,7 @@ The root `.env` only holds frontend settings (`VITE_*`); the defaults work for l
 npm --prefix api run db:seed
 ```
 
-Expected output: `Seeded 3 floors, 16 locations, 22 POIs, 12 knowledge rows.`
+Expected output: `Seeded 3 floors, 14 locations, 21 POIs, 12 knowledge rows.`
 The command refuses to run when the tables already contain data. To reset everything to `seed.sql` on purpose, discarding your edits, run `npm --prefix api run db:seed -- --force`.
 
 ### Step 8 (optional): Enable the AI guide
@@ -278,7 +278,7 @@ QWEN_BASE_URL=http://localhost:11434/v1
 QWEN_MODEL=qwen3:4b-instruct
 ```
 
-Leave `QWEN_BASE_URL` empty to switch the AI off; Bina then answers from the database text only.
+Leave `QWEN_BASE_URL` empty to switch the AI off; Bina then answers from the database text only (keyword matching over the location's POIs and knowledge rows). Optional tuning in the same file: `QWEN_API_KEY` (only for a hosted OpenAI-compatible server), `QWEN_TEMPERATURE` (default 0.3), `QWEN_MAX_TOKENS` (default 300) and `QWEN_TIMEOUT_MS` (default 60000).
 
 ### Step 9: Run the application
 
@@ -320,7 +320,7 @@ npm run dev
 | `npm run dev` | Vite dev server with hot reload; proxies `/api` to the API |
 | `npm run build` | production build into `dist/` |
 | `npm run preview` | serves the production build locally |
-| `npm run api` | API with auto-restart on file changes |
+| `npm run api` | API with auto-restart when files in `api/routes`, `utils`, `db`, `config` or `middleware` change |
 | `npm run api:install` | installs the API dependencies |
 | `npm run media` | converts raw 360° recordings into web videos (see below) |
 | `npm --prefix api run db:seed` | loads the initial data into an empty database |
@@ -343,8 +343,8 @@ Every point produces two H.264 files and a poster:
 
 | Output | Resolution | Target | Typical size (61 s) |
 |---|---|---|---|
-| `video/<id>.mp4` | 3840×1920, 30 fps | desktops | ~20–30 MB |
-| `video/<id>-m.mp4` | 2560×1280, 30 fps | phones, screens ≤ 1366 px, Data Saver | ~11–17 MB |
+| `video/<id>.mp4` | 3840×1920, 30 fps | desktops | ~20–37 MB |
+| `video/<id>-m.mp4` | 2560×1280, 30 fps | phones, screens ≤ 1366 px, Data Saver | ~11–20 MB |
 | `posters/<id>.jpg` | full frame | shown instantly while the video loads | ~0.3–0.5 MB |
 
 Why these settings:
@@ -392,22 +392,20 @@ Hotspots are stored in `locations.hotspots` as JSON with `u`/`v` fractions of th
 | L.1.2 | Floor 1 | Reception area | 360° video | L.1.1, L.1.3 |
 | L.1.3 | Floor 1 | Floor 1 lift lobby | 360° video | L.1.2, lift → L.B.1, L.4.5 |
 | L.4.5 | Floor 4 | Floor 4 lift lobby | 360° video | L.4.4, lift → L.1.3 |
-| L.4.4 | Floor 4 | West atrium | 360° video | L.4.5, L.4.11, L.4.8 |
-| L.4.8 | Floor 4 | Service room, entrance side | 360° video | L.4.6, L.4.9 |
-| L.4.9 | Floor 4 | Service room, waiting area | 360° video | L.4.8 |
-| L.4.6 | Floor 4 | Hall, west side | 360° video | L.4.11, L.4.8 |
+| L.4.4 | Floor 4 | West atrium (info: LKC library, Marketing team room) | 360° video | L.4.5, L.4.11 |
+| L.4.6 | Floor 4 | Hall, west side (info: Marketing team room) | 360° video | L.4.11 |
 | L.4.11 | Floor 4 | Main hall with stage | 360° video | L.4.7, L.4.10, L.4.6, L.4.4, L.4.1 |
-| L.4.7 | Floor 4 | Tribune stairs | 360° video | L.4.11, L.4.10, L.4.2 |
+| L.4.7 | Floor 4 | Tribune stairs | 360° video | L.4.11 |
 | L.4.10 | Floor 4 | In front of the glass lounge | 360° video | L.4.11, L.4.7, L.4.2 |
-| L.4.2 | Floor 4 | East corridor, meeting rooms | 360° video | L.4.7, L.4.10 |
+| L.4.2 | Floor 4 | East corridor, meeting rooms | 360° video | L.4.10 |
 | L.4.1 | Floor 4 | Terrace | 360° video | L.4.11 |
 
-L.4.3 is crossed out on the floor plan and is not part of the tour.
+L.4.3 is crossed out on the floor plan and is not part of the tour. L.4.8 and L.4.9 (inside the Marketing team room) were removed on 9 Dec 2026; their videos are still in `public/media/video/` but unused. Existing databases: apply `npm --prefix api run db:migrate -- 2026-12-09-revisi-lantai-4.sql`.
 </details>
 
 ## API reference
 
-Base URL in development: `http://localhost:3371`
+Base URL in development: `http://localhost:3371` (the `PORT` in `api/.env`; without it the API falls back to 3000)
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -432,7 +430,7 @@ curl -X POST http://localhost:3371/api/guide/chat \
 { "reply": "The BINUS reception desk is ...", "source": "qwen" }
 ```
 
-Validation: `locationId` must match `^[A-Za-z0-9_-]{1,40}$`, `message` must be 1–500 characters, and the request body is limited to 32 KB.
+Validation: `locationId` must match `^[A-Za-z0-9_-]{1,40}$` (an unknown id returns 404), `message` must be 1–500 characters, and the request body is limited to 32 KB. `history` is optional: only `user`/`assistant` entries are kept, each cut to 1000 characters, and the last 6 are sent to Qwen. `source` is `"qwen"` or `"knowledge"` (used when Qwen is off or fails). The `id`, `floor_id` and `location_id` parameters of the tour endpoints use the same id pattern.
 
 ## Building and deploying
 
@@ -441,11 +439,24 @@ npm run build      # outputs dist/
 npm run preview    # check the build locally
 ```
 
-A typical production setup:
+### Free online deployment (current setup)
 
-1. **Frontend:** deploy `dist/` to any static host (Vercel, Netlify, Cloudflare Pages, Nginx).
-2. **Videos:** serve `public/media/video/` from a CDN or object storage (for example Cloudflare R2 or Bunny CDN) that supports HTTP range requests and sends `Access-Control-Allow-Origin` (the viewer loads videos with `crossOrigin="anonymous"` for WebGL).
-3. **API:** run `npm --prefix api start` on a Node host (Railway, Render, a VPS) with the `api/.env` values set as environment variables, and set `CORS_ORIGINS` to the frontend URL.
+The public demo runs on free plans only, so it stays online when the development laptop is off:
+
+| Part | Host | Notes |
+|---|---|---|
+| Frontend + 360° videos | **GitHub Pages** | `.github/workflows/deploy-pages.yml` builds on every push to `main` with `VITE_BASE=/<repo>/` and `VITE_API_BASE` from the repository variable `API_BASE`. Pages serves the videos with range requests and CORS. |
+| API (Express) | **Render** (free web service) | `render.yaml` blueprint, root `api/`. Sleeps after 15 min idle; `.github/workflows/keep-api-awake.yml` pings `/api/health` every 10 min during the day. |
+| Database | **Neon** (free PostgreSQL) | `DATABASE_URL=postgresql://...?sslmode=require`; load it with `schema.sql`, then `db:seed`. |
+| AI guide | **Groq** (free tier, OpenAI-compatible) | Hosted Qwen3 (`qwen/qwen3-32b`, `QWEN_REASONING_EFFORT=none`). The laptop cannot run in the cloud, so the online demo uses this instead of local Ollama; the code is the same, only the `QWEN_*` variables differ. |
+
+All public-file paths (`/media/...`, `/logos/...`) go through `src/utils/asset.js`, which adds the base path, so the same build works at `/` locally and at `/campus-virtual-tour/` on Pages.
+
+### Self-hosted setup
+
+1. **Frontend:** deploy `dist/` to any static host (GitHub Pages, Vercel, Netlify, Cloudflare Pages, Nginx); set `VITE_BASE` when the site is not at the domain root.
+2. **Videos:** serve `public/media/video/` from a host that supports HTTP range requests and sends `Access-Control-Allow-Origin` (the viewer loads videos with `crossOrigin="anonymous"` for WebGL).
+3. **API:** run `npm --prefix api start` on a Node host with the `api/.env` values set as environment variables, and set `CORS_ORIGINS` to the frontend origin.
 4. **Database:** any managed PostgreSQL; run `schema.sql`, then `db:seed`. `DATABASE_URL` can replace the separate `DB_*` variables.
 5. **Frontend → API:** set `VITE_API_BASE=https://your-api-host` before `npm run build`.
 6. Serve the site over **HTTPS** so the phone motion sensor works.
@@ -481,7 +492,7 @@ A typical production setup:
 - [x] Optimized H.264 media pipeline with a mobile tier
 - [ ] Functional testing of every point and hotspot
 - [ ] Usability and user experience evaluation
-- [ ] Production deployment
+- [x] Production deployment (GitHub Pages + Render + Neon + Groq)
 
 ---
 

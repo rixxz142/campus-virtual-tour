@@ -9,6 +9,12 @@ export const IconLift = () => (
 export const IconInfo = () => (
   <svg {...base} width="16" height="16" strokeWidth="2.4"><path d="M12 11v6" /><path d="M12 7.01V7" /></svg>
 );
+export const IconVolume = () => (
+  <svg {...base}><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+);
+export const IconVolumeOff = () => (
+  <svg {...base}><path d="M11 5 6 9H3v6h3l5 4z" /><path d="m16 9 5 6" /><path d="m21 9-5 6" /></svg>
+);
 export const IconPlay = () => (
   <svg {...base}><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none" /></svg>
 );

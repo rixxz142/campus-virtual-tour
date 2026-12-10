@@ -35,3 +35,10 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Thesis working notes (local only; this repository is public)
+BIMBINGAN/
+REVISI SKRIPSI/
+referensi/
+docs/*.md
+System.__ComObject

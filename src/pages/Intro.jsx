@@ -1,18 +1,19 @@
 import { FLOOR_COPY } from '../constants/floors.js';
+import { asset } from '../utils/asset.js';
 
 export default function Intro({ tour, loadError, onRetry, onStart }) {
   const floors = tour ? [...tour.floors].sort((a, b) => b.sortOrder - a.sortOrder) : [];
   const count = (fid) => tour.locations.filter((l) => l.floorId === fid).length;
-  const total = tour?.locations.length ?? 16;
+  const total = tour?.locations.length ?? 14;
 
   return (
     <main className="intro">
-      <img className="intro-photo" src="/media/hero.jpg" alt="" aria-hidden="true" />
+      <img className="intro-photo" src={asset('/media/hero.jpg')} alt="" aria-hidden="true" />
       <div className="intro-shade" aria-hidden="true" />
 
       <div className="intro-wrap">
         <header className="intro-brand" data-enter>
-          <img className="mark" src="/logos/binus-icon.png" alt="" width="60" height="36" />
+          <img className="mark" src={asset('/logos/binus-icon.png')} alt="" width="60" height="36" />
           <span>BINUS University <b>@Bandung</b></span>
         </header>
 
@@ -36,7 +37,7 @@ export default function Intro({ tour, loadError, onRetry, onStart }) {
           </div>
           {loadError && (
             <p className="intro-error" role="alert">
-              Data tur belum bisa dimuat. Pastikan API (<code>npm run api</code>) dan server PostgreSQL sudah jalan.{' '}
+              Data tur belum bisa dimuat. Server mungkin sedang bangun, tunggu sebentar lalu coba lagi.{' '}
               <button type="button" onClick={onRetry}>Coba lagi</button>
             </p>
           )}

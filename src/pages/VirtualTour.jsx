@@ -7,13 +7,14 @@ import VirtualGuide from '../components/guide/VirtualGuide.jsx';
 import ChatPanel from '../components/guide/ChatPanel.jsx';
 import { fetchGuideStatus } from '../utils/api.js';
 import { canTilt, canFullscreen } from '../utils/device.js';
+import { ttsSupported, speak as speakAloud, hush as hushVoice, voiceName } from '../utils/tts.js';
 import { GUIDE_NAME } from '../constants/guide.js';
 import { useGuideInset } from '../hooks/useGuideInset.js';
 import { usePanels } from '../hooks/usePanels.js';
 import { useVisited } from '../hooks/useVisited.js';
 import {
   IconBack, IconPause, IconPlay, IconCompass, IconExpand, IconPlus, IconMinus, IconMap, IconChat, IconClose, IconFairy,
-  IconArrow, IconLift, IconCheck, IconPhoneTilt, IconPanelLeft, IconPanelRight,
+  IconArrow, IconLift, IconCheck, IconPhoneTilt, IconPanelLeft, IconPanelRight, IconVolume, IconVolumeOff,
 } from '../components/icons.jsx';
 
 const firstSentence = (t) => (t.match(/^[^.!?]+[.!?]/)?.[0] || t).trim();
@@ -24,6 +25,10 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
   const [playing, setPlaying] = useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [hint, setHint] = useState(true);
   const [talking, setTalking] = useState(false);
+  const [voiceTalking, setVoiceTalking] = useState(false); // her voice is playing
+  const [voiceOn, setVoiceOn] = useState(() => {
+    try { return localStorage.getItem('bina-voice') !== 'off'; } catch { return true; }
+  });
   const [guideMode, setGuideMode] = useState('knowledge');
   const [sheet, setSheet] = useState(null); // mobile: 'plan' | 'guide' | null
   const [fairy, setFairy] = useState(true); // fairy flying inside the panorama
@@ -129,12 +134,29 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
     tipIndex.current += 1;
   }, [exits, location.hotspots, pois, showExit, showPoi, speak]);
 
+  // She reads every bubble aloud (Web Speech API), in a female Indonesian voice when the device has one.
+  const sayAloud = useCallback((text) => {
+    speakAloud(text, { onStart: () => setVoiceTalking(true), onEnd: () => setVoiceTalking(false) });
+  }, []);
+  useEffect(() => {
+    if (!say || !voiceOn) { hushVoice(); return; }
+    sayAloud(say.title ? `${say.title}. ${say.text}` : say.text);
+  }, [say?.id, voiceOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => hushVoice(), []);
+
+  const toggleVoice = () => {
+    const next = !voiceOn;
+    setVoiceOn(next);
+    try { localStorage.setItem('bina-voice', next ? 'on' : 'off'); } catch { /* storage off */ }
+    if (next && !voiceName()) setNotice('Perangkat ini belum punya suara Bahasa Indonesia, jadi suara Bina memakai suara bawaan browser.');
+  };
+
   // A bubble without buttons goes away a while after she finishes talking.
   useEffect(() => {
-    if (!say || talking) return undefined;
+    if (!say || talking || voiceTalking) return undefined;
     const t = setTimeout(hush, say.actions?.length ? 22000 : 9000);
     return () => clearTimeout(t);
-  }, [say, talking, hush]);
+  }, [say, talking, voiceTalking, hush]);
 
   const onView = useCallback((u, fov) => headingRef.current?.(u, fov), []);
 
@@ -178,7 +200,8 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
 
   const onReply = useCallback((reply) => {
     if (fairyOn) speak({ title: null, text: reply });
-  }, [fairyOn, speak]);
+    else if (voiceOn) sayAloud(reply);
+  }, [fairyOn, speak, voiceOn, sayAloud]);
 
   const floorVisited = floorLocations.filter((l) => visited.has(l.id)).length;
 
@@ -195,7 +218,7 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
           onFirstInteraction={() => setHint(false)}
           insetRight={inset}
           guideOn={fairy}
-          talking={talking}
+          talking={talking || voiceTalking}
           say={say}
           guideName={GUIDE_NAME}
           onSayClose={hush}
@@ -273,7 +296,7 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
           <IconPanelRight />
         </button>
         <div className={`guide-head${fairyOn ? ' is-flying' : ''}`}>
-          {!fairyOn && <VirtualGuide greetKey={locId} talking={talking} />}
+          {!fairyOn && <VirtualGuide greetKey={locId} talking={talking || voiceTalking} />}
           <div className="guide-intro" key={locId}>
             <span className="guide-who">{GUIDE_NAME} · peri pemandu</span>
             <p>{location.summary}</p>
@@ -361,6 +384,18 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
           >
             <IconFairy />
           </button>
+          {ttsSupported && (
+            <button
+              type="button"
+              className={`btn-icon${voiceOn ? ' is-on' : ''}`}
+              onClick={toggleVoice}
+              aria-pressed={voiceOn}
+              aria-label={voiceOn ? `Matikan suara ${GUIDE_NAME}` : `Nyalakan suara ${GUIDE_NAME}`}
+              title={voiceOn ? 'Suara aktif' : 'Suara mati'}
+            >
+              {voiceOn ? <IconVolume /> : <IconVolumeOff />}
+            </button>
+          )}
           {canTilt && (
             <button
               type="button"
