@@ -44,7 +44,7 @@ export default function Intro({ tour, loadError, onRetry, onStart }) {
           <dl className="facts" data-enter style={{ '--d': '340ms' }}>
             <div><dt>{tour?.floors.length ?? 3}</dt><dd>lantai</dd></div>
             <div><dt>{total}</dt><dd>titik foto</dd></div>
-            <div><dt>{tour?.pois.length ?? 22}</dt><dd>penanda info</dd></div>
+            <div><dt>{tour?.pois.length ?? 21}</dt><dd>penanda info</dd></div>
           </dl>
         </section>
 
