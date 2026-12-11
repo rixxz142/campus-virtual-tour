@@ -4,6 +4,7 @@
 import '../config/env.js';
 import { readFileSync } from 'node:fs';
 import { getPool } from '../config/database.js';
+import { explainDbError } from '../config/dbError.js';
 
 const pool = getPool();
 if (!pool) {
@@ -26,7 +27,7 @@ try {
     console.log(`Seeded ${await count('floors')} floors, ${await count('locations')} locations, ${await count('pois')} POIs, ${await count('campus_knowledge')} knowledge rows.`);
   }
 } catch (err) {
-  console.error('Seed failed:', err.message);
+  console.error('Seed failed:', explainDbError(err) || err.message || err.code);
   process.exitCode = 1;
 } finally {
   await pool.end();

@@ -4,6 +4,7 @@
 import '../config/env.js';
 import { readFileSync } from 'node:fs';
 import { getPool } from '../config/database.js';
+import { explainDbError } from '../config/dbError.js';
 
 const name = process.argv[2];
 if (!name || !/^[\w.-]+\.sql$/.test(name)) {
@@ -22,7 +23,7 @@ try {
   const count = async (t) => (await pool.query(`SELECT count(*)::int AS n FROM ${t}`)).rows[0].n;
   console.log(`Applied ${name}. Now ${await count('locations')} locations, ${await count('pois')} POIs, ${await count('campus_knowledge')} knowledge rows.`);
 } catch (err) {
-  console.error('Migration failed:', err.message);
+  console.error('Migration failed:', explainDbError(err) || err.message || err.code);
   process.exitCode = 1;
 } finally {
   await pool.end();
