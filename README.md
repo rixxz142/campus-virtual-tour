@@ -392,15 +392,15 @@ Hotspots are stored in `locations.hotspots` as JSON with `u`/`v` fractions of th
 | L.1.2 | Floor 1 | Reception area | 360° video | L.1.1, L.1.3 |
 | L.1.3 | Floor 1 | Floor 1 lift lobby | 360° video | L.1.2, lift → L.B.1, L.4.5 |
 | L.4.5 | Floor 4 | Floor 4 lift lobby | 360° video | L.4.4, lift → L.1.3 |
-| L.4.4 | Floor 4 | West atrium (info: LKC library, Marketing team room) | 360° video | L.4.5, L.4.11 |
-| L.4.6 | Floor 4 | Hall, west side (info: Marketing team room) | 360° video | L.4.11 |
+| L.4.4 | Floor 4 | West atrium (info: LKC library, Admissions room) | 360° video | L.4.5, L.4.11 |
+| L.4.6 | Floor 4 | Hall, west side (info: Admissions room) | 360° video | L.4.11 |
 | L.4.11 | Floor 4 | Main hall with stage | 360° video | L.4.7, L.4.10, L.4.6, L.4.4, L.4.1 |
 | L.4.7 | Floor 4 | Tribune stairs | 360° video | L.4.11 |
-| L.4.10 | Floor 4 | In front of the glass lounge | 360° video | L.4.11, L.4.7, L.4.2 |
+| L.4.10 | Floor 4 | In front of the glass lounge (info: BINUS Support) | 360° video | L.4.11, L.4.7, L.4.2 |
 | L.4.2 | Floor 4 | East corridor, meeting rooms | 360° video | L.4.10 |
 | L.4.1 | Floor 4 | Terrace | 360° video | L.4.11 |
 
-L.4.3 is crossed out on the floor plan and is not part of the tour. L.4.8 and L.4.9 (inside the Marketing team room) were removed on 9 Dec 2026; their videos are still in `public/media/video/` but unused. Existing databases: apply `npm --prefix api run db:migrate -- 2026-12-09-revisi-lantai-4.sql`.
+L.4.3 is crossed out on the floor plan and is not part of the tour. L.4.8 and L.4.9 (inside the Admissions room) were removed on 9 Dec 2026; their videos are still in `public/media/video/` but unused. Existing databases: apply `npm --prefix api run db:migrate -- 2026-12-09-revisi-lantai-4.sql`, then `2026-12-11-admisi-lkc-binus-support.sql` (Admissions room, LKC and BINUS Support texts).
 </details>
 
 ## API reference

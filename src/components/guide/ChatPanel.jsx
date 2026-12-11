@@ -47,7 +47,7 @@ export default function ChatPanel({ location, pois = [], mode, onReply, onTalkin
   }
 
   const suggestions = CHAT_SUGGESTIONS[location.id]
-    || pois.slice(0, 2).map((p) => `Ceritakan soal ${p.name.charAt(0).toLowerCase()}${p.name.slice(1)}`);
+    || pois.slice(0, 2).map((p) => `Ceritakan soal ${/^[A-Z][a-z]/.test(p.name) && !/^BINUS/.test(p.name) ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name}`);
 
   return (
     <div className="chat">

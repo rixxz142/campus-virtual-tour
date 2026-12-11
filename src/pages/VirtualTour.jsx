@@ -18,6 +18,8 @@ import {
 } from '../components/icons.jsx';
 
 const firstSentence = (t) => (t.match(/^[^.!?]+[.!?]/)?.[0] || t).trim();
+// same breakpoint as the CSS that turns the side panels into bottom sheets
+const sheetQuery = window.matchMedia('(max-width: 860px)');
 
 export default function VirtualTour({ tour, initialLocation, onExit }) {
   const byId = useMemo(() => Object.fromEntries(tour.locations.map((l) => [l.id, l])), [tour]);
@@ -76,6 +78,18 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
     viewerRef.current?.release?.();
   }, [speak]);
 
+  // "Buka denah" in Bina's card: the plan sheet on phones, the plan panel on wide screens
+  const openPlan = useCallback(() => {
+    hush();
+    if (sheetQuery.matches) setSheet('plan');
+    else if (!panels.plan) togglePanel('plan');
+  }, [hush, panels.plan, togglePanel]);
+  // left out on wide screens while the plan panel is already showing (it would do nothing)
+  const planAction = useMemo(
+    () => (sheetQuery.matches || !panels.plan ? { label: 'Buka denah', run: openPlan } : null),
+    [openPlan, panels.plan],
+  );
+
   // She flies to a way out and says where it leads.
   const showExit = useCallback((hs) => {
     const to = byId[hs.target];
@@ -87,10 +101,10 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
       text: `${hs.floorChange ? `Lift ini membawamu ke ${tour.floors.find((f) => f.id === to.floorId).name}. ` : ''}${firstSentence(to.summary)}`,
       actions: [
         { label: `Pergi ke ${to.name}`, primary: true, run: () => go(hs.target) },
-        { label: 'Nanti dulu', run: () => hush() },
-      ],
+        planAction,
+      ].filter(Boolean),
     });
-  }, [byId, fairyOn, go, hush, location.hotspots, speak, tour.floors]);
+  }, [byId, fairyOn, go, location.hotspots, planAction, speak, tour.floors]);
 
   // She flies to a point of interest and explains it.
   const showPoi = useCallback((poi, hs) => {
@@ -98,15 +112,18 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
     if (!fairyOn) { viewerRef.current?.lookTo(hs.u, hs.v); return; }
     viewerRef.current?.show(hs.u, hs.v, 14);
     setPointed(location.hotspots.indexOf(hs));
-    const others = pois.filter((p) => p.id !== poi.id);
+    // the cards go through the points once, in order, and end at the plan (no loop back)
+    const i = pois.findIndex((p) => p.id === poi.id);
+    const next = pois[i + 1];
     speak({
       title: poi.name,
       text: poi.description,
-      actions: others.length
-        ? [{ label: 'Ada lagi?', run: () => { const p = others[0]; showPoi(p, location.hotspots.find((h) => h.poi === p.id)); } }]
-        : exits.length ? [{ label: 'Lanjut ke mana?', run: () => showExit(exits[0]) }] : [],
+      step: pois.length > 1 ? `${i + 1}/${pois.length}` : null,
+      actions: next
+        ? [{ label: 'Info berikutnya', primary: true, run: () => showPoi(next, location.hotspots.find((h) => h.poi === next.id)) }, planAction].filter(Boolean)
+        : [planAction].filter(Boolean),
     });
-  }, [exits, fairyOn, location.hotspots, pois, showExit, speak]);
+  }, [fairyOn, location.hotspots, planAction, pois, speak]);
 
   // Arrival: she flies in, names the room and offers the ways out.
   useEffect(() => {
@@ -114,10 +131,14 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
     tipIndex.current = 0;
     if (!fairyOn) return undefined;
     const t = setTimeout(() => {
+      const first = pois[0];
       speak({
         title: location.name,
         text: location.summary,
-        actions: exits.slice(0, 3).map((hs) => ({ label: hs.label, run: () => showExit(hs) })),
+        actions: [
+          ...(first ? [{ label: 'Lihat info di sini', primary: true, run: () => showPoi(first, location.hotspots.find((h) => h.poi === first.id)) }] : []),
+          planAction,
+        ].filter(Boolean),
       });
     }, 1100);
     return () => clearTimeout(t);
@@ -130,7 +151,8 @@ export default function VirtualTour({ tour, initialLocation, onExit }) {
       ...exits.map((hs) => () => showExit(hs)),
       () => speak({ title: null, text: 'Ada yang mau ditanyakan? Ketik pertanyaanmu di kolom tanya, nanti aku jawab dari data kampus.' }),
     ];
-    tips[tipIndex.current % tips.length]();
+    // one pass through the tips; after that she keeps offering the question box
+    tips[Math.min(tipIndex.current, tips.length - 1)]();
     tipIndex.current += 1;
   }, [exits, location.hotspots, pois, showExit, showPoi, speak]);
 

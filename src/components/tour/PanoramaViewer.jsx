@@ -581,9 +581,14 @@ const PanoramaViewer = forwardRef(function PanoramaViewer(
   };
 
   const toggleInfo = (i, hs) => {
-    const opening = openInfo !== i;
-    setOpenInfo(opening ? i : null);
-    if (opening && guideOn && onPoiFocus) onPoiFocus(poiById[hs.poi], hs);
+    // with Bina on, every tap on a marker makes her explain that marker, even when the
+    // card currently shows another one (a toggle would close it and leave the old text)
+    if (guideOn && onPoiFocus) {
+      setOpenInfo(i);
+      onPoiFocus(poiById[hs.poi], hs);
+      return;
+    }
+    setOpenInfo(openInfo !== i ? i : null);
   };
 
   return (
